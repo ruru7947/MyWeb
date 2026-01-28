@@ -113,6 +113,41 @@ body {
   color: var(--muted);
 }
 
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.countdown-row {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.countdown-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--progress, 0%);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.35), rgba(56, 189, 248, 0.65));
+  transition: width 1s linear;
+}
+
+.countdown-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.countdown-value {
+  font-variant-numeric: tabular-nums;
+}
+
 .status {
   font-size: 0.95rem;
 }

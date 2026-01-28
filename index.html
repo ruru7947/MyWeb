@@ -24,10 +24,13 @@
       </div>
 
       <div class="meta">
-        <div>資料時間：<span id="data-time">--</span></div>
-        <div>最後更新：<span id="updated-time">--</span></div>
-        <div>距離下次更新：<span id="countdown">--:--</span></div>
-        <div>資料來源：<span id="source">--</span></div>
+        <div class="meta-row">資料時間：<span id="data-time">--</span></div>
+        <div class="meta-row">最後更新：<span id="updated-time">--</span></div>
+        <div id="countdown-row" class="meta-row countdown-row">
+          <span class="countdown-label">距離下次更新：</span>
+          <span id="countdown" class="countdown-value">--:--</span>
+        </div>
+        <div class="meta-row">資料來源：<span id="source">--</span></div>
       </div>
 
       <div id="status" class="status" data-state="idle">準備中...</div>
@@ -62,6 +65,7 @@
     const dataTimeEl = document.getElementById('data-time');
     const updatedTimeEl = document.getElementById('updated-time');
     const countdownEl = document.getElementById('countdown');
+    const countdownRowEl = document.getElementById('countdown-row');
     const sourceEl = document.getElementById('source');
     const statusEl = document.getElementById('status');
     const refreshButton = document.getElementById('refresh');
@@ -152,10 +156,14 @@
     const updateCountdown = () => {
       if (!nextRefreshAt) {
         countdownEl.textContent = '--:--';
+        countdownRowEl.style.setProperty('--progress', '0%');
         return;
       }
       const remainingMs = nextRefreshAt - Date.now();
       countdownEl.textContent = formatCountdown(remainingMs);
+      const clampedRemaining = Math.max(0, remainingMs);
+      const progress = Math.min(1, Math.max(0, (REFRESH_MS - clampedRemaining) / REFRESH_MS));
+      countdownRowEl.style.setProperty('--progress', `${(progress * 100).toFixed(1)}%`);
     };
 
     const scheduleNextRefresh = () => {
