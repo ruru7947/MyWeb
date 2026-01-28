@@ -26,6 +26,7 @@
       <div class="meta">
         <div>資料時間：<span id="data-time">--</span></div>
         <div>最後更新：<span id="updated-time">--</span></div>
+        <div>資料來源：<span id="source">--</span></div>
       </div>
 
       <div id="status" class="status" data-state="idle">準備中...</div>
@@ -38,6 +39,7 @@
         <li>頁面每 5 分鐘自動更新一次。</li>
         <li>如需立即更新請點「立即更新」。</li>
         <li>資料來源：台灣證券交易所公開即時資訊。</li>
+        <li>若瀏覽器阻擋跨來源，系統會自動改用 CORS Proxy。</li>
       </ul>
     </section>
   </main>
@@ -47,17 +49,24 @@
   </noscript>
 
   <script>
-    const API_URL = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0';
+    const API_BASE_URL = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0';
+    const CORS_PROXIES = [
+      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+    ];
     const REFRESH_MS = 5 * 60 * 1000;
 
     const priceEl = document.getElementById('price');
     const changeEl = document.getElementById('change');
     const dataTimeEl = document.getElementById('data-time');
     const updatedTimeEl = document.getElementById('updated-time');
+    const sourceEl = document.getElementById('source');
     const statusEl = document.getElementById('status');
     const refreshButton = document.getElementById('refresh');
 
     let isLoading = false;
+
+    const buildApiUrl = () => `${API_BASE_URL}&_=${Date.now()}`;
 
     const parseNumber = (value) => {
       if (!value || value === '-') {
@@ -126,6 +135,40 @@
       refreshButton.textContent = loading ? '更新中...' : '立即更新';
     };
 
+    const fetchStockInfo = async () => {
+      const apiUrl = buildApiUrl();
+      const targets = [
+        { url: apiUrl, source: 'TWSE 直連' },
+        ...CORS_PROXIES.map((proxy) => ({
+          url: proxy(apiUrl),
+          source: 'TWSE (CORS Proxy)'
+        }))
+      ];
+
+      let lastError;
+      for (const target of targets) {
+        try {
+          const response = await fetch(target.url, { cache: 'no-store' });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const payload = await response.json();
+          return { payload, source: target.source };
+        } catch (error) {
+          lastError = error;
+        }
+      }
+
+      throw lastError;
+    };
+
+    const formatErrorMessage = (error) => {
+      if (error && error.name === 'TypeError') {
+        return '跨來源或網路問題';
+      }
+      return error && error.message ? error.message : '未知錯誤';
+    };
+
     const updatePrice = async () => {
       if (isLoading) {
         return;
@@ -135,12 +178,7 @@
       setStatus('更新中...', 'loading');
 
       try {
-        const response = await fetch(API_URL, { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const payload = await response.json();
+        const { payload, source } = await fetchStockInfo();
         const info = payload.msgArray && payload.msgArray[0];
         if (!info) {
           throw new Error('找不到 0050 資料');
@@ -159,10 +197,12 @@
 
         dataTimeEl.textContent = formatDateTime(info.d, info.t);
         updatedTimeEl.textContent = new Date().toLocaleString('zh-TW', { hour12: false });
-        setStatus('更新完成', 'ok');
+        sourceEl.textContent = source;
+        setStatus(source === 'TWSE 直連' ? '更新完成' : '更新完成（透過 CORS Proxy）', 'ok');
       } catch (error) {
         console.error(error);
-        setStatus(`更新失敗：${error.message}`, 'error');
+        sourceEl.textContent = '--';
+        setStatus(`更新失敗：${formatErrorMessage(error)}`, 'error');
       } finally {
         isLoading = false;
         setLoading(false);
