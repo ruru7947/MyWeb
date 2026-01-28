@@ -2,283 +2,193 @@
   box-sizing: border-box;
 }
 
-#nav {
-  background-color: #ff6600;
-  width: 100%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
+:root {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0ea5e9;
+  --shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
 }
 
-#content {
-  position: relative;
-  top: 78px;
-  padding: 15px;
-}
-
-.container {
-  width: 800px;
-  margin: 0 auto;
-}
-
-#about, #my-work, #contact-me {
-  
-}
-
-#content > .container > div {
-  padding: 78px 0;
-}
-
-.menu {
-  float: right;
-}
-
-.menu li {
-  width: 150px;
-  padding: 10px 0px;
-
-  border: 1px solid #fff;
-  border-radius: 15px;
-
-  list-style-type: none;
-  text-align: center;
-  background-color: #ff6600;
-  color: #fff;
-  font-family: Menlo;
-  display: inline-block;
-}
-
-a{
-  display: block;
-  color: #fff;
-  text-decoration: none;
-}
-
-li:hover {
-  border: 1px solid #ff6600;
-  background-color: #fff;
-}
-
-li:hover a {
-  color: #ff6600;
-  font-weight: 800;
-}
-
-#my-avatar {
-  float: left;
-  margin-right: 20px;
-
-}
-
-#my-avatar img {
-  width: 170px;
-  border-radius: 30px;
-}
-
-h1 {
-  text-align: center;
-}
-
-#about h1 {
-  margin-bottom: 0;
-  text-align: left;
-}
-
-h3 {
+body {
   margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
 }
 
-table {
-  font-size: 14px;
-  text-align: left;
-}
-
-th, td {
-  vertical-align: top;
-}
-
-td {
-  color: #666;
-  padding-left: 10px;
-}
-
-hr {
-  border: 0.5px solid #eee;
-}
-
-/*my work*/
-
-.item {
-  position: relative;
-  max-width: 30%;
-  display: inline-block;
-  margin-bottom: 10px;
-}
-
-.item img {
-  width: 100%;
-  border-radius: 150px;
-}
-
-.item-info {
-  background-color: rgba(255,255,255,.7);
-
-  position: absolute;
-  top: 0;
-  left: 0;
-
-  width: 100%;
-  height: 100%;
-
-  text-align: center;
-  padding: 25px 10px;
-
-  /*opacity: 0;*/
-
-  overflow: scroll;
-  display: none;
-  border-radius: 150px;
-}
-
-.item:hover .item-info {
-  display: block;
-}
-
-#my-work-gallery {
-  text-align: center;
-}
-
-/*contact me*/
-
-#contact-me {
-  
-}
-
-form.contact-form {
-  width: 50%;
+.app {
+  max-width: 880px;
   margin: 0 auto;
+  padding: 48px 20px 80px;
+  display: grid;
+  gap: 24px;
 }
 
-.form-row {
-  margin-bottom: 25px;
+.hero {
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
 }
 
-.form-row input, .form-row textarea {
-  border-radius: 10px;
-  width: 100%;
-  border: 1px solid #d6d9dc;
-  padding: 7px;
+.pill {
+  background: var(--accent);
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
 }
 
-.form-row textarea {
-  resize: none;
-  height: 4em;
+.subtitle {
+  margin: 0;
+  color: var(--muted);
 }
 
-.form-row button {
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 16px;
+}
+
+.price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.price-block {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.price {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.change {
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  min-width: 140px;
+  text-align: center;
+}
+
+.change.up {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.change.down {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.change.neutral {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.meta {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.status {
+  font-size: 0.95rem;
+}
+
+.status[data-state="loading"] {
+  color: #2563eb;
+}
+
+.status[data-state="ok"] {
+  color: #16a34a;
+}
+
+.status[data-state="error"] {
+  color: #dc2626;
+}
+
+.btn {
+  background: #111827;
+  color: #fff;
   border: none;
-  border-radius: 3px;
-  padding: 10px 15px;
-  cursor: pointer;  /*手指*/
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease;
 }
 
-.form-row button[type="submit"] {
-  background-color: #5995da;
-  color: #ffffff;
+.btn:active {
+  transform: translateY(1px);
 }
 
-.form-row button:hover {
-  background-color: #76aeed;
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.form-row button:active {
-  background-color: #407fc7;
+.note {
+  background: #f1f5f9;
+  border-radius: 12px;
+  padding: 20px;
+  color: #334155;
 }
 
-hr.bar {
-  border: 2px solid #ff6600;
-  width 80px;
+.note h2 {
+  margin: 0;
+  font-size: 1.1rem;
 }
 
-@media screen and (min-width: 1024px) {
-  .menu-button {
-    display: none;
-  }
-
-  .menu-button-checkbox {
-    display: none;
-  }
-
+.note ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
 }
 
-@media screen and (max-width: 1023px) {
-  .container {
-    width: auto;
+.noscript {
+  margin: 20px auto 0;
+  max-width: 880px;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 32px 16px 60px;
   }
 
-  .menu-button {
-    float: right;
-    font-size: 25px;
-    line-height: 40px;
-    color: white;
-    background: transparent;
-    padding: 0 15px;
-    border: none;
+  .price {
+    font-size: 2.4rem;
   }
 
-  .menu-button-checkbox {
-    position: fixed;
-    opacity: 0;
-    top: 0;
-    right: 0;
-    width: 55px;
-    height: 40px;
-  }
-
-  .menu-button-checkbox:checked ~ .menu {
-    display: block;
-  }
-
-  .menu {
-    display: none;
-    margin-top: 0;
-    padding-left: 0;
-    position: fixed;
-    right: 0;
-    top: 40px;
-    width: 150px;
-    height: 100%;
-    background: transparent;
-  }
-
-  .menu li {
-    border: 0;
-    border-radius: 0;
-  }
-
-  #my-avatar {
+  .change {
     width: 100%;
   }
-
-  #my-avatar img {
-    display: block;
-    margin: 15px auto;
-  }
-
-  .item {
-    max-width: 100%;
-  }
-
-  form.contact-form {
-    width: 80%;
-  }
-
-  hr.bar {
-  width: 20%;
-}
-
-
 }
 
 
