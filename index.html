@@ -26,6 +26,7 @@
       <div class="meta">
         <div>資料時間：<span id="data-time">--</span></div>
         <div>最後更新：<span id="updated-time">--</span></div>
+        <div>距離下次更新：<span id="countdown">--:--</span></div>
         <div>資料來源：<span id="source">--</span></div>
       </div>
 
@@ -60,11 +61,14 @@
     const changeEl = document.getElementById('change');
     const dataTimeEl = document.getElementById('data-time');
     const updatedTimeEl = document.getElementById('updated-time');
+    const countdownEl = document.getElementById('countdown');
     const sourceEl = document.getElementById('source');
     const statusEl = document.getElementById('status');
     const refreshButton = document.getElementById('refresh');
 
     let isLoading = false;
+    let nextRefreshAt = null;
+    let refreshTimerId = null;
 
     const buildApiUrl = () => `${API_BASE_URL}&_=${Date.now()}`;
 
@@ -133,6 +137,34 @@
     const setLoading = (loading) => {
       refreshButton.disabled = loading;
       refreshButton.textContent = loading ? '更新中...' : '立即更新';
+    };
+
+    const formatCountdown = (remainingMs) => {
+      if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+        return '00:00';
+      }
+      const totalSeconds = Math.ceil(remainingMs / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    };
+
+    const updateCountdown = () => {
+      if (!nextRefreshAt) {
+        countdownEl.textContent = '--:--';
+        return;
+      }
+      const remainingMs = nextRefreshAt - Date.now();
+      countdownEl.textContent = formatCountdown(remainingMs);
+    };
+
+    const scheduleNextRefresh = () => {
+      if (refreshTimerId) {
+        clearTimeout(refreshTimerId);
+      }
+      nextRefreshAt = Date.now() + REFRESH_MS;
+      updateCountdown();
+      refreshTimerId = setTimeout(updatePrice, REFRESH_MS);
     };
 
     const fetchStockInfo = async () => {
@@ -206,12 +238,13 @@
       } finally {
         isLoading = false;
         setLoading(false);
+        scheduleNextRefresh();
       }
     };
 
     refreshButton.addEventListener('click', updatePrice);
+    setInterval(updateCountdown, 1000);
     updatePrice();
-    setInterval(updatePrice, REFRESH_MS);
   </script>
 </body>
 </html>
